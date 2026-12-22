@@ -6,7 +6,9 @@ import 'package:code/features/cart/service/cart_service.dart';
 import 'package:code/features/checkout/order_item.dart';
 import 'package:code/features/checkout/payment_option.dart';
 import 'package:code/features/checkout/price_row.dart';
-import 'package:code/features/order_success/model/order_model.dart';
+import 'package:code/features/my_order/data/model/order_extra_model.dart';
+import 'package:code/features/my_order/data/model/order_item_model.dart';
+import 'package:code/features/my_order/data/model/order_model.dart';
 import 'package:code/features/order_success/service/order_service.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -434,57 +436,61 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                       width: double.infinity,
                       height: 50,
                       child: ElevatedButton(
-                        onPressed: () async {
-                          // 1. Get cart items from CartBloc
-                          final cartState = context.read<CartBloc>().state;
+            onPressed: () async {
+            final cartState = context.read<CartBloc>().state;
 
-                          if (cartState is! CartLoaded) {
-                            return;
-                          }
+            if (cartState is! CartLoaded) return;
 
-                          final items = cartState.items;
+            final cartItems = cartState.items;
+            final currentUser = FirebaseAuth.instance.currentUser;
 
-                          // 2. Convert cart items to order items
-                          final orderItems = items.map((item) {
-                            return {
-                              'productId': item.productId,
-                              'name': item.name,
-                              'image': item.image,
-                              'price': item.price,
-                              'quantity': item.quantity,
-                              'extras': item.extras.map((extra) {
-                                return {
-                                  'name': extra.name,
-                                  'price': extra.price,
-                                };
-                              }).toList(),
-                              'totalPrice': item.totalPrice,
-                            };
-                          }).toList();
+            if (currentUser == null) return;
 
-                          // 3. Create order
-                          final order = OrderModel(
-                            userId: FirebaseAuth.instance.currentUser!.uid,
-                            items: orderItems,
-                            subtotal: subtotal,
-                            deliveryFee: deliveryFee,
-                            total: total,
-                            address: address,
-                            paymentMethod: selectedPayment,
-                            status: 'confirmed',
-                          );
+            // Convert cart items into OrderItemModel objects
+            final List<OrderItemModel> orderItems = cartItems.map((item) {
+            final orderExtras = item.extras.map((extra) {
+            return OrderExtraModel(
+            name: extra.name,
+            price: extra.price,
+            );
+            }).toList();
 
-                          // 4. Save to Firebase
-                          final orderId = await OrderService().createOrder(order);
-                          // 5. Only after Firebase succeeds, go to success screen
-                          if (!context.mounted) return;
-                          context.read<CartBloc>().add(ClearCartEvent());
-                          Navigator.pushNamed(
-                            context,
-                            AppRoutes.order_success,
-                            arguments: orderId,
-                          );
-                        },
+            return OrderItemModel(
+            productId: item.productId,
+            name: item.name,
+            image: item.image,
+            price: item.price,
+            quantity: item.quantity,
+            totalPrice: item.totalPrice,
+            extras: orderExtras,
+            );
+            }).toList();
+
+            // Create the order using your OrderModel
+            final order = OrderModel(
+            userId: currentUser.uid,
+            address: address,
+            items: orderItems,
+            subTotal: subtotal,
+            deliveryFee: deliveryFee,
+            total: total,
+            paymentMethod: selectedPayment,
+            status: 'confirmed',
+            );
+
+            // Save order to Firestore
+            final orderId = await OrderService().createOrder(order);
+
+            if (!context.mounted) return;
+
+            context.read<CartBloc>().add(ClearCartEvent());
+
+            Navigator.pushNamed(
+            context,
+            AppRoutes.order_success,
+            arguments: orderId,
+            );
+            },
                         style: ElevatedButton.styleFrom(
                           backgroundColor:
                           colorScheme.primary,

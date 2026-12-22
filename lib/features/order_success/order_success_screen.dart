@@ -1,7 +1,7 @@
+import 'package:code/core/route/app_routes.dart';
 import 'package:flutter/material.dart';
 class OrderSuccessScreen extends StatelessWidget {
   final String orderId;
-
   const OrderSuccessScreen({
     super.key,
     required this.orderId,
@@ -158,11 +158,7 @@ class OrderSuccessScreen extends StatelessWidget {
                     height: 50,
                     child: ElevatedButton(
                       onPressed: () {
-                        Navigator.pushNamedAndRemoveUntil(
-                          context,
-                          '/home',
-                              (route) => false,
-                        );
+                     Navigator.pushNamed(context,AppRoutes.main);
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: colorScheme.primary,

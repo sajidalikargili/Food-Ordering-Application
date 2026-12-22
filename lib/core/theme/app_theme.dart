@@ -8,18 +8,14 @@ class AppTheme {
   static final ThemeData lightTheme = ThemeData(
     brightness: Brightness.light,
     useMaterial3: true,
-
     scaffoldBackgroundColor: AppColors.lightBackground,
-
     colorScheme: const ColorScheme.light(
       primary: AppColors.primary,
       onPrimary: Colors.white,
       secondary: AppColors.accent,
       onSecondary: Colors.black,
-
       surface: AppColors.lightSurface,
       onSurface: AppColors.lightText,
-
       error: AppColors.error,
       onError: Colors.white,
     ),

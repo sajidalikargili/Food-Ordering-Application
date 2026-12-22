@@ -1,7 +1,7 @@
 import 'package:code/features/cart/cart_screen.dart';
 import 'package:code/features/home/presentation/home_screen.dart';
-import 'package:code/features/my_order/my_order_screen.dart';
-import 'package:code/features/profile/profile_screen.dart';
+import 'package:code/features/my_order/presentation/screen/my_order_screen.dart';
+import 'package:code/features/profile/presentation/profile_screen.dart';
 import 'package:flutter/material.dart';
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});

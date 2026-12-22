@@ -1,12 +1,17 @@
 import 'package:code/core/route/app_routes.dart';
+import 'package:code/core/util/helper_method.dart';
 import 'package:code/features/cart/model/cart_item_model.dart';
 import 'package:code/features/cart/service/cart_service.dart';
 import 'package:code/features/detail/circle_button.dart';
 import 'package:code/features/detail/extra_item.dart';
 import 'package:code/features/detail/model/extra_model.dart';
 import 'package:code/features/detail/quantity_button.dart';
+import 'package:code/features/favourite/data/bloc/favorite_bloc.dart';
+import 'package:code/features/favourite/data/bloc/favorite_event.dart';
+import 'package:code/features/favourite/data/bloc/favorite_state.dart';
 import 'package:code/features/product/data/model/product_model.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 class DetailScreen extends StatefulWidget {
  ProductModel productModel;
  DetailScreen({super.key, required this.productModel});
@@ -36,6 +41,12 @@ class _DetailScreenState extends State<DetailScreen> {
       price: 100,
     ),
   ];
+  @override
+  void initState() {
+    // TODO: implement initState
+    super.initState();
+    context.read<FavoriteBloc>().add(LoadFavoriteEvent());
+  }
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -111,13 +122,26 @@ class _DetailScreenState extends State<DetailScreen> {
                           Positioned(
                             right: 10,
                             top: 10,
-                            child: CircleButton(
-                              icon: Icons.favorite_border,
-                              iconColor: colorScheme.primary,
-                              onTap: () {
-                                // Add favorite functionality
-                              },
-                            ),
+                            child: BlocBuilder<FavoriteBloc,FavoriteState>(builder: (context,state){
+                              bool isFavorite=false;
+                              if(state is LoadedFavoriteState){
+                                isFavorite=state.favouriteIds.contains(widget.productModel.id);
+                              }
+                              return  CircleButton(
+                                icon: isFavorite ? Icons.favorite :Icons.favorite_border,
+                                iconColor: Colors.red,
+                                onTap: () {
+                                  if(isFavorite){
+                                    context.read<FavoriteBloc>().add(RemoveFavoriteEvent(productId: widget.productModel.id));
+                                    HelperMethod.show_toast("Remove favorite");
+                                  }else{
+                                     context.read<FavoriteBloc>().add(AddFavoriteEvent(productId: widget.productModel.id));
+                                     HelperMethod.show_toast("Add favorite");
+                                  }
+                                },
+                              );
+                            }),
+
                           ),
                         ],
                       ),
